@@ -1,0 +1,13 @@
+{
+  "name": "webos",
+  "private": true,
+  "type": "module",
+  "description": "Zero dependency browser desktop with shared-state apps",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
