@@ -139,24 +139,68 @@ Apps.push({
   id: "files", name: "Files", glyph: "🗂", w: 360, h: 300,
   render(body) {
     const fs = store.get("fs", defaultFS);
-    const draw = (path = "") => {
+    const openFile = (name) => {
+      body.textContent = "";
+      const pathEl = document.createElement("div");
+      pathEl.className = "path";
+      pathEl.textContent = "/home/aariv/" + name;
+      const pre = document.createElement("pre");
+      pre.style.whiteSpace = "pre-wrap";
+      pre.style.font = "12.5px ui-monospace,monospace";
+      pre.style.color = "var(--dim)";
+      pre.textContent = String(fs[name]);
+      const foot = document.createElement("div");
+      foot.style.marginTop = "10px";
+      const back = document.createElement("button");
+      back.className = "tb-btn";
+      back.style.background = "var(--panel-2)";
+      back.style.border = "1px solid var(--line)";
+      back.style.color = "var(--text)";
+      back.style.borderRadius = "8px";
+      back.style.padding = "4px 10px";
+      back.style.cursor = "pointer";
+      back.textContent = "← back";
+      back.addEventListener("click", () => draw());
+      foot.appendChild(back);
+      body.appendChild(pathEl);
+      body.appendChild(pre);
+      body.appendChild(foot);
+    };
+    const draw = () => {
       const names = Object.keys(fs).sort();
-      body.innerHTML = '<div class="path">/home/aariv' + (path ? "/" + path : "") + "</div>" +
-        '<div class="filelist">' +
-        (names.map((n) =>
-          '<div class="filerow" data-f="' + n + '"><span class="name">' + n + "</span>" +
-          '<span class="meta">' + (fs[n].length || 1) + " bytes</span></div>"
-        ).join("") || '<div class="filerow"><span class="name" style="color:var(--dim)">(empty)</span></div>') +
-        "</div>";
-      body.querySelectorAll(".filerow[data-f]").forEach((row) => {
-        row.addEventListener("click", () => {
-          const name = row.dataset.f;
-          body.innerHTML = '<div class="path">/home/aariv/' + name + '</div>' +
-            '<pre style="white-space:pre-wrap;font:12.5px ui-monospace,monospace;color:var(--dim)">' +
-            String(fs[name]).replace(/</g, "&lt;") + "</pre>" +
-            '<div style="margin-top:10px"><button class="tb-btn" style="background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer">← back</button></div>';
-          body.querySelector("button").addEventListener("click", () => draw());
-        });
+      body.textContent = "";
+      const pathEl = document.createElement("div");
+      pathEl.className = "path";
+      pathEl.textContent = "/home/aariv";
+      const list = document.createElement("div");
+      list.className = "filelist";
+      body.appendChild(pathEl);
+      body.appendChild(list);
+      if (!names.length) {
+        const empty = document.createElement("div");
+        empty.className = "filerow";
+        const label = document.createElement("span");
+        label.className = "name";
+        label.style.color = "var(--dim)";
+        label.textContent = "(empty)";
+        empty.appendChild(label);
+        list.appendChild(empty);
+        return;
+      }
+      names.forEach((n) => {
+        const row = document.createElement("div");
+        row.className = "filerow";
+        row.dataset.f = n;
+        const nameEl = document.createElement("span");
+        nameEl.className = "name";
+        nameEl.textContent = n;
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = (fs[n].length || 1) + " bytes";
+        row.appendChild(nameEl);
+        row.appendChild(meta);
+        row.addEventListener("click", () => openFile(row.dataset.f));
+        list.appendChild(row);
       });
     };
     draw();
@@ -190,17 +234,29 @@ Apps.push({
     body.innerHTML = '<div class="term"><div class="out"><b>AarivOS</b> terminal - try <b>help</b></div></div>' +
       '<div class="term-row"><span class="ps">aariv@os:~$</span><input autocomplete="off" spellcheck="false"></div>';
     const out = $(".out", body); const input = $("input", body);
-    const print = (s) => { out.insertAdjacentHTML("beforeend", "\n" + s); body.scrollTop = body.scrollHeight; };
+    const print = (s) => {
+      out.appendChild(document.createTextNode("\n" + s));
+      body.scrollTop = body.scrollHeight;
+    };
+    const printPrompt = (line) => {
+      const prompt = document.createElement("span");
+      prompt.style.color = "var(--accent)";
+      prompt.textContent = "aariv@os:~$";
+      out.appendChild(document.createTextNode("\n"));
+      out.appendChild(prompt);
+      out.appendChild(document.createTextNode(" " + line));
+      body.scrollTop = body.scrollHeight;
+    };
     input.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
       const line = input.value.trim(); input.value = "";
-      print('<span style="color:var(--accent)">aariv@os:~$</span> ' + line.replace(/</g, "&lt;"));
+      printPrompt(line);
       const [cmd, ...rest] = line.split(/\s+/);
       const fs = store.get("fs", {});
       const cmds = {
-        help: () => print("commands: help, ls, cat &lt;file&gt;, echo, date, whoami, open &lt;app&gt;, clear"),
+        help: () => print("commands: help, ls, cat <file>, echo, date, whoami, open <app>, clear"),
         ls: () => print(Object.keys(fs).join("  ") || "(empty)"),
-        cat: (f) => print(fs[f] !== undefined ? String(fs[f]).replace(/</g, "&lt;") : "cat: " + (f || "?") + ": no such file"),
+        cat: (f) => print(fs[f] !== undefined ? String(fs[f]) : "cat: " + (f || "?") + ": no such file"),
         echo: (...w) => print(w.join(" ")),
         date: () => print(new Date().toString()),
         whoami: () => print("aariv - builder of this os"),
