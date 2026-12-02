@@ -1,6 +1,6 @@
 # AarivOS - A 9-App Desktop Operating System in a Browser Tab
 
-**Try AarivOS Live:** [https://aariv.me/webos/](https://aariv.me/webos/)
+**Try AarivOS Live:** [https://aariv.xyz/webos/](https://aariv.xyz/webos/)
 
 ![AarivOS running multiple desktop apps at once](screenshot.png)
 
@@ -59,7 +59,7 @@ The Hack Club webOS guide walks through building a desktop shell, draggable wind
 
 ## How to Run Locally
 
-Open [https://aariv.me/webos/](https://aariv.me/webos/) in your browser, or run it locally with zero install:
+Open [https://aariv.xyz/webos/](https://aariv.xyz/webos/) in your browser, or run it locally with zero install:
 
 ```bash
 git clone https://github.com/draarivpatel-ui/webos.git
