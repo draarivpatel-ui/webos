@@ -11,6 +11,19 @@ const html = read('index.html');
 const script = read('script.js');
 const css = read('style.css');
 
+function withoutApprovedSocialUrls(source) {
+  const baseUrl = 'https://aariv.xyz/webos/';
+  const imageUrl = `${baseUrl}docs/og-preview.png`;
+  return source.replace(/<meta\b[^>]*>/g, (tag) => {
+    let cleaned = tag;
+    if (tag.includes('property="og:url"')) cleaned = cleaned.split(`content="${baseUrl}"`).join('content=""');
+    if (tag.includes('property="og:image"') || tag.includes('name="twitter:image"')) {
+      cleaned = cleaned.split(`content="${imageUrl}"`).join('content=""');
+    }
+    return cleaned;
+  });
+}
+
 test('script.js parses as JavaScript', () => {
   const run = spawnSync(process.execPath, ['--check', 'script.js'], { cwd: root, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || run.stdout);
@@ -26,7 +39,7 @@ test('the entry page wires local assets without inline scripts', () => {
 
 test('runtime files make no external network requests', () => {
   for (const [rel, src] of [['index.html', html], ['script.js', script], ['style.css', css]]) {
-    const withoutNamespaces = src.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
+    const withoutNamespaces = withoutApprovedSocialUrls(src).replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
     assert.ok(!/https?:\/\//.test(withoutNamespaces), `${rel} has an external URL`);
     assert.ok(!/@import|url\(\s*['"]?(?!data:)/.test(src), `${rel} loads an external resource`);
   }
